@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 14
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      # Reports a failed build to Picokoi (https://picokoi.com) as an event.
+      - uses: AbelNavarro/picokoi-ping-action@v1
+        if: always()
+        with:
+          event-url: ${{ secrets.PICOKOI_EVENT_URL }}
